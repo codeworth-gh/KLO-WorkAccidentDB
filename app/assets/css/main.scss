@@ -1,11 +1,11 @@
 @import "colors";
-@import url(https://fonts.googleapis.com/earlyaccess/alefhebrew.css);
+@import url("https://fonts.googleapis.com/css2?family=Alef:wght@400;700&display=swap");
 
 body {
   display: flex;
   min-height: 100vh;
   flex-direction: column;
-  font-family: "Alef Hebrew", “Helvetica Neue”, Helvetica, Arial, sans-serif;
+  font-family: "Alef", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 footer {
