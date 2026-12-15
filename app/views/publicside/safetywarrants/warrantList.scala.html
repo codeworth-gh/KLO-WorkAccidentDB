@@ -1,5 +1,5 @@
 @import views.PaginationInfo
-@(warrants:Seq[SafetyWarrant], pi:PaginationInfo, total:Int, searchStr:Option[String], startDate:Option[String], endDate:Option[String], executorName:Option[String])(implicit request:Request[_], msgs:MessagesProvider)
+@(warrants:Seq[SafetyWarrant], pi:PaginationInfo, total:Int, searchStr:Option[String], startDate:Option[String], endDate:Option[String], executorName:Option[String])(implicit request:Request[?], msgs:MessagesProvider)
 
 @templates.frontEndBase(Messages("safetyWarrantList.title"), views.PublicSections.SafetyWarrants) {
   @comps.pageTitleRow(Messages("safetyWarrantList.title")){

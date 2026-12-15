@@ -1,8 +1,8 @@
 @()(implicit request: RequestHeader, msgs:MessagesProvider)
 @scripts = {
   <script >
-          $(document).ready( function(){
-            $("#protocol_and_host").val(window.location.protocol + "//" + window.location.host);
+          document.addEventListener("DOMContentLoaded", function(){
+            document.getElementById("protocol_and_host").value = window.location.protocol + "//" + window.location.host;
           } );
   </script>
 }

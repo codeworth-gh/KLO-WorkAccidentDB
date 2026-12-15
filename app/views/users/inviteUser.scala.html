@@ -1,9 +1,9 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(invitations: Seq[Invitation])(implicit request: AuthenticatedRequest[_], msgs:MessagesProvider)
+@(invitations: Seq[Invitation])(implicit request: AuthenticatedRequest[?], msgs:MessagesProvider)
 @scripts = {
   <script >
-          $(document).ready( function(){
-            $("#protocol_and_host").val(window.location.protocol + "//" + window.location.host);
+          document.addEventListener("DOMContentLoaded", function(){
+            document.getElementById("protocol_and_host").value = window.location.protocol + "//" + window.location.host;
           } );
   </script>
   <script src="@routes.Assets.versioned("js/inviteUserPage.js")"></script>

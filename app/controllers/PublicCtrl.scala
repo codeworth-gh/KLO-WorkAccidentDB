@@ -59,7 +59,7 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
   import Column._
   
   private val logger = Logger(classOf[PublicCtrl])
-  private val knownBizEntShort = messagesApi("businessEntities.knownContractorShort")(Lang("en"))
+  private val knownBizEntShort = messagesApi("businessEntities.knownContractorShort")(using Lang("en"))
   
   val accidentsDatasetCols:Seq[Column[WorkAccidentSummary]] = Seq(
     Column("id", (v:WorkAccidentSummary,w:TableCellWalker) => printLong(v.id, w)),
@@ -183,7 +183,7 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
       accident <- accidents.getAccident(id)
     } yield accident match {
       case None => {
-        val msgs = request2Messages(req)
+        val msgs = request2Messages(using req)
         NotFound(views.html.errorPage(404, msgs("error.accidentNotFound"), Some(msgs("error.accidentNotFound.explanation")), None, req, msgs) )
       }
       case Some(acc) => {
@@ -215,7 +215,7 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
     } yield {
       bizEntOpt match {
         case None => {
-          val msgs = request2Messages(req)
+          val msgs = request2Messages(using req)
           NotFound(views.html.errorPage(404, msgs("error.businessNotFound"), Some(msgs("error.businessNotFound.explanation")), None, req, msgs) )
         }
         case Some(bizEnt) => Ok( views.html.publicside.bizEntDetails(bizEnt, accidents, sanctions, violationSanctions))
@@ -306,9 +306,12 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
   def safetyWarrantsForExec(execName:String) = Action.async{ implicit req =>
     for {
       sws <- safetyWarrants.getForExecutor(execName)
-      yearlyCounts <- safetyWarrants.getExecutorYearlyCounts(execName)
+      rawYearlyCounts <- safetyWarrants.getExecutorYearlyCounts(execName)
+      countsByDateness = rawYearlyCounts.groupBy( _.year.isDefined )
+      undatedCount     = if (countsByDateness.contains(false)) countsByDateness(false).map( _.count ).sum else 0
+      yearlyCounts     = countsByDateness(true).sortBy( _.year.get )
     } yield {
-      Ok( views.html.publicside.safetywarrants.execDetails(execName, sws, yearlyCounts) )
+      Ok( views.html.publicside.safetywarrants.execDetails(execName, sws, yearlyCounts, undatedCount) )
     }
   }
   
@@ -316,7 +319,7 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
     for {
       w <- safetyWarrants.get(id)
     } yield w match {
-      case None => NotFound( views.html.errorPage(404, "Warrant not found", None, None, req, request2Messages(req)) )
+      case None => NotFound( views.html.errorPage(404, "Warrant not found", None, None, req, request2Messages(using req)) )
       case Some(w) => Ok(views.html.publicside.safetywarrants.warrantDetails(w) )
     }
   }

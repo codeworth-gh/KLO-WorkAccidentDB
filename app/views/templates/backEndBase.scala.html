@@ -2,7 +2,7 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
 @(title:String, currentSection:BackOfficeSections.Value, extraHead: Html=Html(""), extraBottom: Html=Html("")
 )(content:Html
-)(implicit request: AuthenticatedRequest[_], msgs:MessagesProvider)
+)(implicit request: AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @internalExtraHead = {
 <meta name="robots" content="noindex, nofollow">

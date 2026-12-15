@@ -25,7 +25,6 @@ import scala.util.{Failure, Success, Try, Using}
 object WarrantScrapingActor {
   def props: Props = Props[WarrantScrapingActor]()
   
-  private val dateFmt_old: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
   val ldtFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
   case object StartScrape
   case class ScrapeRecords( endpoint:String, preScrapeCount:Int )
@@ -319,84 +318,6 @@ class WarrantScrapingActor @Inject() (safetyWarrants:SafetyWarrantDAO, settings:
         log.warn(rec.toString)
         Failure(e)
     }
-  }
-  
-  // -- old
-  
-  private def parse_old(jsRes:JsValue, timestamp:LocalDateTime):Seq[SafetyWarrant] = {
-    if ( ! jsRes.isInstanceOf[JsObject] ) {
-      log.warn("Error scraping safety warrants: did not receive a JSON object. Value: '" + jsRes.toString + "'")
-      return Seq()
-    }
-    val baseObj = jsRes.asInstanceOf[JsObject]
-    (baseObj \ "Results") match {
-      case JsUndefined()    => {
-        log.warn("Error scraping safety warrants: received object does not contain 'Results' field.")
-        log.warn(baseObj.toString())
-        Seq()
-      }
-    
-      case JsDefined(value) => try {
-        parseResultArray(value.asInstanceOf[JsArray], timestamp)
-      } catch {
-        case e: Exception => {
-          log.warn("Error scraping safety warrants: " + e.getMessage, e)
-          log.warn("received obj: " + value.toString)
-          Seq()
-        }
-      }
-    }
-  }
-  
-  
-  private def delay():Unit = {
-    val min = config.get[Int]("scraper.safety.minDelay")
-    val max = config.get[Int]("scraper.safety.maxDelay")
-    val point = scala.util.Random.nextInt(max-min)
-    val secDelay = (min+point)
-    log.info(s"Sleeping $secDelay sec")
-    Thread.sleep(1000*secDelay)
-  }
-  
-  private def parseResultArray(value: JsArray, timestamp:LocalDateTime):Seq[SafetyWarrant] = {
-    val asSeq = value.validate[Seq[JsValue]]
-    asSeq.get.flatMap( w => parseSingleWarrant(w, timestamp) )
-  }
-  
-  private def parseSingleWarrant( jsv:JsValue, timestamp:LocalDateTime ):Option[SafetyWarrant] = {
-    import WarrantScrapingActor.dateFmt_old
-    val dataObj = (jsv.asInstanceOf[JsObject] \ "Data").get.asInstanceOf[JsObject]
-    try {
-      Some(SafetyWarrant(
-        //            typo is in JSON schema
-        (dataObj \ "warrent_id").get.as[JsString].value.toInt,
-        safeExtractDate(dataObj, "send_date"),
-        (dataObj \ "work_id").get.as[JsString].value,
-        (dataObj \ "work_name").get.as[JsString].value,
-        (dataObj \ "city_name").get.as[JsString].value,
-        (dataObj \ "executor_name").get.as[JsString].value,
-        (dataObj \ "category_name").get.as[JsString].value,
-        (dataObj \ "felony_name").get.as[JsString].value,
-        (dataObj \ "law_name").get.as[JsString].value,
-        (dataObj \ "clause_name").get.as[JsString].value,
-        timestamp,
-        None, None, None,
-        s"Scraped ${WarrantScrapingActor.ldtFmt.format(timestamp)}"
-      ))
-    } catch {
-      case e:Exception => {
-        log.warn("Error parsing single warrant: " + e.getMessage, e)
-        log.warn( jsv.toString() )
-        None
-      }
-    }
-  }
-  
-  private def eval(skip:Int, src:String):String = {
-    val values = Map( "SKIP"->skip.toString, "DYNAMIC_TEMPLATE_ID"->config.get[String]("scraper.safety.dynamicTemplateId") )
-    var res = src
-    values.foreach( kv => res=res.replaceAll(kv._1,kv._2) )
-    res
   }
 }
 

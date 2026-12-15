@@ -1,5 +1,5 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@()(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@()(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @templates.backEndBase("Import TSV", views.BackOfficeSections.WorkAccidents) {
   @comps.pageTitleRow("Import TSV"){ }

@@ -1,6 +1,6 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
 @(frm:Form[WorkAccidentFD], regions:Seq[Region], bizEnts:Map[Long,String], industries:Seq[Industry],
-        citizenships: Seq[Citizenship], injuryCauses:Seq[InjuryCause], relationTypes:Seq[RelationToAccident])(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+        citizenships: Seq[Citizenship], injuryCauses:Seq[InjuryCause], relationTypes:Seq[RelationToAccident])(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @extraHead={
 <script>

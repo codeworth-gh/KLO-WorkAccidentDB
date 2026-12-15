@@ -1,5 +1,5 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(safetyWarrantUrl:String)(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(safetyWarrantUrl:String)(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @extraHead={
   <script src="@routes.Assets.versioned("js/dataImport.js")"></script>

@@ -1,5 +1,5 @@
 @import java.time.LocalDateTime
-@(lastUpdate:LocalDateTime, lastWarrantUpdate:Option[LocalDateTime])(implicit request:Request[_], msgs:MessagesProvider)
+@(lastUpdate:LocalDateTime, lastWarrantUpdate:Option[LocalDateTime])(implicit request:Request[?], msgs:MessagesProvider)
 
 @templates.frontEndBase(Messages("datasets.title"), views.PublicSections.Datasets) {
   @comps.pageTitleRow(Messages("datasets.title"))(Html(""))

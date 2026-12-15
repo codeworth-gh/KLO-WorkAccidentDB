@@ -1,4 +1,4 @@
-@(warrant:SafetyWarrant)(implicit request:Request[_], msgs:MessagesProvider)
+@(warrant:SafetyWarrant)(implicit request:Request[?], msgs:MessagesProvider)
 
 @templates.frontEndBase(Messages("safetyWarrants.warrant.title", warrant.id), views.PublicSections.SafetyWarrants) {
   @comps.pageTitleRow(Messages("safetyWarrants.warrant.title", warrant.id)){ }

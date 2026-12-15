@@ -1,6 +1,6 @@
 @import dataaccess.BusinessEntityDAO.StatsSortKey
 @import views.PaginationInfo
-@(rows:Seq[BusinessEntityStats], total:Int, pi:PaginationInfo, sortKey:StatsSortKey.Value, isAsc:Boolean, isKnownContractor:Boolean, searchStr:String)(implicit request:Request[_], msgs:MessagesProvider)
+@(rows:Seq[BusinessEntityStats], total:Int, pi:PaginationInfo, sortKey:StatsSortKey.Value, isAsc:Boolean, isKnownContractor:Boolean, searchStr:String)(implicit request:Request[?], msgs:MessagesProvider)
 
 @th(sort:String, cur:StatsSortKey.Value, key:StatsSortKey.Value, isCurrentlyAsc:Boolean)=@{
   val asc = (cur==key) && !isCurrentlyAsc

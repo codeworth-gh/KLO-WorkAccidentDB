@@ -1,4 +1,4 @@
-@(executorName:String, warrants:Seq[SafetyWarrant], yearlyCounts:Seq[ExecutorCountPerYearRow])(implicit request:Request[_], msgs:MessagesProvider)
+@(executorName:String, warrants:Seq[SafetyWarrant], yearlyCounts:Seq[ExecutorCountPerYearRow], undatedCount:Int)(implicit request:Request[?], msgs:MessagesProvider)
 
 @extraHead={
   <link href="@routes.Assets.versioned("vnd/c3/c3.min.css")" rel="stylesheet">
@@ -40,6 +40,9 @@
     <div class="col">
       <h2>@Messages("safetyWarrants.executor.countByYear")</h2>
       <div id="countPerYear" class="text-ltr"></div>
+      @if( undatedCount > 0 ) {
+        <div class="alert alert-warning my-1">@Messages("safetyWarrants.executor.undatedWarrantCount", undatedCount, executorName)</div>
+      }
     </div>
   </div>
   <div class="row my-2">

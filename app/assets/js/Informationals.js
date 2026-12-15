@@ -2,7 +2,7 @@
 /**
  * Deals with displaying success/fail/info/blocking widgets to the user.
  *
- * Depends on UiUtils.js, Bootstrap 4
+ * Depends on UiUtils.js, Bootstrap 5 (bundle, for the loader modal).
  */
 
 const Informationals = (function(){
@@ -12,9 +12,19 @@ const Informationals = (function(){
         BKG_PROCESS:"backgroundProcess"
     };
 
+    /** Slides the element up and removes it. Safe to call more than once. */
     function dismiss( emt ) {
-        const $emt = $(emt);
-        $emt.slideUp(300,function() { $emt.remove();} );
+        if ( emt.dataset.dismissing || !emt.isConnected ) return;
+        emt.dataset.dismissing = "true";
+        const cs = getComputedStyle(emt);
+        emt.style.overflow = "hidden";
+        const anim = emt.animate([
+            { height: cs.height, opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom,
+              marginTop: cs.marginTop, marginBottom: cs.marginBottom },
+            { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px",
+              marginTop: "0px", marginBottom: "0px" }
+        ], { duration: 300, easing: "ease-in-out" });
+        anim.onfinish = function(){ emt.remove(); };
     }
 
     function initLoaderDialog() {
@@ -24,25 +34,30 @@ const Informationals = (function(){
             "</div></div></div></div>\n" +
             "<div id=\"InformationalsMessageContainer\">\n" +
             "</div>";
-        $("body").append(dialogHtml);
-        $loaderElement = $("#InformationalsLoaderModal").modal({
-            keyboard: false,
-            backdrop:"static",
-            show: false
+        document.body.insertAdjacentHTML("beforeend", dialogHtml);
+        const modalEmt = document.getElementById("InformationalsLoaderModal");
+        loaderModal = new bootstrap.Modal(modalEmt, { keyboard: false, backdrop: "static" });
+        loaderElementText = document.getElementById("InformationalsLoaderModalText");
+        modalEmt.addEventListener("shown.bs.modal", function(){
+            loaderModalShowing = true;
+            loaderModalTransitioning = false;
         });
-        $loaderElementText = $loaderElement.find("#InformationalsLoaderModalText");
+        modalEmt.addEventListener("hidden.bs.modal", function(){
+            loaderModalShowing = false;
+            loaderModalTransitioning = false;
+        });
     }
 
     function initInformationalsArea() {
         const area = UiUtils.makeDiv({id:"InformationalsMessageContainer"});
         area.id = "InformationalsMessageContainer";
-        $("body").append(area);
-        $informationalsArea = $(area);
+        document.body.append(area);
+        informationalsArea = area;
     }
 
-    let $loaderElement = null;
-    let $loaderElementText = null;
-    let $informationalsArea = null;
+    let loaderModal = null;
+    let loaderElementText = null;
+    let informationalsArea = null;
     let bkgArea = null;
 
     function makeYesNoMessage(title, message, callback, timeout, type ) {
@@ -90,7 +105,7 @@ const Informationals = (function(){
 
         const info = UiUtils.makeElement("div", {classes:["alert","alert-"+informational.type]}, elements);
 
-        $informationalsArea.append( info );
+        informationalsArea.append( info );
 
         dismissButton.onclick = function(){dismiss(info);};
 
@@ -123,7 +138,7 @@ const Informationals = (function(){
         }
 
         const info = UiUtils.makeElement("div", {classes:["alert","alert-"+ynMsg.type, ynMsg.messageType]}, elements);
-        $informationalsArea.append( info );
+        informationalsArea.append( info );
 
         info.dismiss = function() {
             dismiss(info);
@@ -153,15 +168,15 @@ const Informationals = (function(){
         info.dismiss = function(){ dismiss(info); };
         info.success = function(){
             info.dismiss = function(){}; // no-op, so client code can't double-dismiss this.
-            $(this).addClass("done");
-            $(this).find("i.fa-spin").remove();
-            $(this).find("i.d-none").removeClass("d-none");
+            info.classList.add("done");
+            info.querySelectorAll("i.fa-spin").forEach(e => e.remove());
+            info.querySelectorAll("i.d-none").forEach(e => e.classList.remove("d-none"));
             window.setTimeout(function(){ dismiss(info);}, 1500);
         };
         info.update = function( value ) {
-            const $p = $(this).find("p");
-          $p.text(value);
-          UiUtils.highlight($p);
+            const p = info.querySelector("p");
+            p.textContent = value;
+            UiUtils.highlight(p);
         };
         return info;
     }
@@ -169,7 +184,7 @@ const Informationals = (function(){
     let loaderModalTransitioning = false;
     let loaderModalShowing = false;
     function loader( toShow ) {
-        if ( ! $loaderElement ) {
+        if ( ! loaderModal ) {
             initLoaderDialog();
         }
 
@@ -181,22 +196,15 @@ const Informationals = (function(){
 
         if ( loaderModalShowing ) {
             // text update, really
-            $loaderElementText.text(toShow);
-            UiUtils.highlight($loaderElementText);
+            loaderElementText.textContent = toShow;
+            UiUtils.highlight(loaderElementText);
             return;
 
         } else {
             // show the blocking modal
-            if ((typeof toShow !== 'undefined')) {
-                $loaderElementText.text(toShow);
-            } else {
-                $loaderElementText.text("processing...");
-            }
+            loaderElementText.textContent = (typeof toShow !== 'undefined') ? toShow : "processing...";
             loaderModalTransitioning = true;
-            $loaderElement.modal( "show" ).on(
-                "shown.bs.modal", function(){
-                    loaderModalShowing=true;
-                    loaderModalTransitioning=false;});
+            loaderModal.show();
         }
 
     }
@@ -209,10 +217,7 @@ const Informationals = (function(){
         }
         if ( loaderModalShowing ) {
             loaderModalTransitioning = true;
-            $loaderElement.modal( "hide" )
-                .on("hidden.bs.modal", function(){
-                    loaderModalShowing=false;
-                    loaderModalTransitioning=false;});
+            loaderModal.hide();
         }
     };
 
@@ -237,7 +242,7 @@ const Informationals = (function(){
         },
 
         show: function( informational ) {
-            if ( ! $informationalsArea ) {
+            if ( ! informationalsArea ) {
                 initInformationalsArea();
             }
             if ( informational.messageType === MESSAGE_TYPES.INFORMATION ) {
@@ -252,9 +257,9 @@ const Informationals = (function(){
             var ldrMsg = makeBackgroundProcessMessage(title);
             if ( !bkgArea ) {
                 bkgArea = UiUtils.makeElement("div", {id:"BackgroundProcessMessageContainer"}, []);
-                $("body").append(bkgArea);
+                document.body.append(bkgArea);
             }
-            $(bkgArea).append(ldrMsg);
+            bkgArea.append(ldrMsg);
             return ldrMsg;
         },
         messageTypes: {

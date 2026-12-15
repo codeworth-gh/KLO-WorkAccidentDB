@@ -8,7 +8,7 @@ import play.api.inject.{Binding, Module}
   * Created by michael on 13/3/17.
   */
 class DeadboltModule extends Module {
-  override def bindings(environment: Environment, configuration: Configuration): Seq[Binding[_]] = Seq(
+  override def bindings(environment: Environment, configuration: Configuration): Seq[Binding[?]] = Seq(
     bind[HandlerCache].to[PspsHandlerCache]
   )
 }

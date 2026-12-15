@@ -230,14 +230,14 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
 
   def showNewUserInvitation(uuid:String):Action[AnyContent] = Action { implicit req =>
     Ok( views.html.users.userEditor( userForm.bind(Map("uuid"->uuid)).discardingErrors, routes.UserCtrl.doNewUserInvitation(),
-      isNew=true, false, false)(new AuthenticatedRequest(req, None), messagesProvider))
+      isNew=true, false, false)(using new AuthenticatedRequest(req, None), messagesProvider))
   }
 
   def doNewUserInvitation() = Action.async { implicit req =>
     userForm.bindFromRequest().fold(
       fwe => {
         Future(BadRequest(views.html.users.userEditor(fwe, routes.UserCtrl.doNewUserInvitation(), isNew=true,
-                false, false  )(new AuthenticatedRequest(req, None), messagesProvider)))
+                false, false  )(using new AuthenticatedRequest(req, None), messagesProvider)))
       },
       fData => {
         val res = for {
@@ -262,7 +262,7 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
             if ( !passwordOK ) form = form.withError("password1", "error.password")
               .withError("password2", "error.password")
             Future(BadRequest(views.html.users.userEditor(form, routes.UserCtrl.doNewUserInvitation(), isNew = true,
-                 false, false )(new AuthenticatedRequest(req, None), messagesProvider)))
+                 false, false )(using new AuthenticatedRequest(req, None), messagesProvider)))
           }
         }
         
@@ -443,13 +443,13 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
               Redirect(routes.UserCtrl.userHome()).flashing(FlashKeys.MESSAGE->message.encoded)
             })
           } else {
-            val form = userForm.fill(UserFormData of curUser).withError("password1", "error.password")
+            val form = userForm.fill(UserFormData.of(curUser)).withError("password1", "error.password")
               .withError("password2", "Passwords must match, and cannot be empty")
             Future(BadRequest(views.html.users.userEditor(form, routes.UserCtrl.doSaveNewUser(),
               isNew = false, editingSelf = true, userIsAdmin = curUser.isAdmin, startInPasswordTab = true)))
           }
         } else{
-          val form = userForm.fill(UserFormData of curUser).withError("previousPassword", "error.password.incorrect")
+          val form = userForm.fill(UserFormData.of(curUser)).withError("previousPassword", "error.password.incorrect")
           Future(BadRequest( views.html.users.userEditor(form, routes.UserCtrl.doSaveNewUser(),
             isNew=false, editingSelf = true, userIsAdmin = curUser.isAdmin, startInPasswordTab = true )))
         }
@@ -501,7 +501,7 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
         BadRequest(views.html.users.login(loginForm))
     } else {
         Ok( views.html.users.userEditor( userForm, routes.UserCtrl.doSignup(), isNew=true, false, false
-        )(new AuthenticatedRequest(req, None), messagesProvider))
+        )(using new AuthenticatedRequest(req, None), messagesProvider))
     })
   }
 
@@ -511,9 +511,9 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
       formWithErrors => {
         logger.info( formWithErrors.errors.mkString("\n") )
         Future(BadRequest(views.html.users.userEditor(formWithErrors, routes.UserCtrl.doSignup(), isNew = true, false, false
-                          )(new AuthenticatedRequest(req, None), messagesProvider)))
+                          )(using new AuthenticatedRequest(req, None), messagesProvider)))
       },
-      fd => processUserForm( fd, routes.UserCtrl.showLogin(), routes.UserCtrl.doSignup(), isNew = true)(new AuthenticatedRequest(req, None))
+      fd => processUserForm( fd, routes.UserCtrl.showLogin(), routes.UserCtrl.doSignup(), isNew = true)(using new AuthenticatedRequest(req, None))
     )
   }
   
@@ -532,7 +532,7 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
     }
   }
 
-  private def processUserForm(fData:UserFormData, onSuccess:Call, onFailure:Call, isNew:Boolean)(implicit req:AuthenticatedRequest[_]):Future[Result] = {
+  private def processUserForm(fData:UserFormData, onSuccess:Call, onFailure:Call, isNew:Boolean)(implicit req:AuthenticatedRequest[?]):Future[Result] = {
     val curUser = req.subject.get.asInstanceOf[UserSubject].user
     for {
       usernameExists <- users.usernameExists(fData.username)
@@ -553,7 +553,7 @@ class UserCtrl @Inject()(deadbolt:DeadboltActions, conf:Configuration,
     } yield res
   }
 
-  private def attemptUserCreation( form:UserFormData, onSuccess:Call, onFailure:Call )(implicit req:AuthenticatedRequest[_]): Future[Result] = {
+  private def attemptUserCreation( form:UserFormData, onSuccess:Call, onFailure:Call )(implicit req:AuthenticatedRequest[?]): Future[Result] = {
     val user = User(0, form.username, "", form.email.getOrElse(""), users.hashPassword(form.pass1.get.trim), form.isAdmin)
 
     users.tryAddUser(user).map( {

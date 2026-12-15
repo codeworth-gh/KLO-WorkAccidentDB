@@ -87,7 +87,7 @@ class BusinessEntityCtrl @Inject()(deadbolt:DeadboltActions, cc:ControllerCompon
         Future(BadRequest(views.html.backoffice.businessEntitiesEditor(fwe, sanctionOptions)))
       },
       bizEnt => {
-        val msgs = request2Messages(req)
+        val msgs = request2Messages(using req)
         businessEntities.store( bizEnt ).map( _ =>
           Redirect(routes.BusinessEntityCtrl.backofficeIndex(None,None,None,None)
           ).flashing(FlashKeys.MESSAGE->Informational(Informational.Level.Success, msgs("businessEntities.saved", bizEnt.name) ,"").encoded)

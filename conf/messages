@@ -358,6 +358,7 @@ safetyWarrants.executor.infoLine=נמצאו {0} צווים שהוצאו עבור
 safetyWarrants.executor.countByYear=כמות צווים לפי שנה
 safetyWarrants.executor.warrantList=רשימת צווים
 safetyWarrants.executor.warrants=צווים
+safetyWarrants.executor.undatedWarrantCount=בנוסף לצווים המוצגים בגרף, קיימים {0} צווים לא מתוארכים עבור {1}.
 
 safetyWarrants.table.number=מספר
 safetyWarrants.table.date=תאריך

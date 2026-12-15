@@ -1,5 +1,5 @@
 @import views.PaginationInfo
-@(rows:Seq[(String, Int)], totalCount:Int, pi:PaginationInfo)(implicit request:Request[_], msgs:MessagesProvider)
+@(rows:Seq[(String, Int)], totalCount:Int, pi:PaginationInfo)(implicit request:Request[?], msgs:MessagesProvider)
 
 @templates.frontEndBase(Messages("safetyWarrants.last24mo.title"), views.PublicSections.SafetyWarrants) {
   @comps.pageTitleRow(Messages("safetyWarrants.last24mo.title")){ }

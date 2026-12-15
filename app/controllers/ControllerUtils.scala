@@ -20,7 +20,7 @@ object ControllerUtils {
     * @param users
     * @return
     */
-  def subjectPresentOrElse(users:UsersDAO, withU:(User, Request[_])=>Result, noU:Request[_]=>Result )(implicit req:Request[_], ec:ExecutionContext):Future[Result] = {
+  def subjectPresentOrElse(users:UsersDAO, withU:(User, Request[?])=>Result, noU:Request[?]=>Result )(implicit req:Request[?], ec:ExecutionContext):Future[Result] = {
     req.session.get(security.DeadboltHandler.USER_ID_SESSION_KEY) match {
       case None => Future(noU(req))
       case Some(usrId) => users.get(usrId.toLong).map( {

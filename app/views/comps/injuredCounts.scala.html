@@ -1,4 +1,4 @@
-@(killedCount:Int, injuredCount:Int)(implicit request:Request[_], msgs:MessagesProvider)
+@(killedCount:Int, injuredCount:Int)(implicit request:Request[?], msgs:MessagesProvider)
 @(injuredCount, killedCount) match {
   case (0,0) => {@Messages("injuredCounts.noInjuries")}
   case (1,0) => {@Messages("injuredCounts.singleWounded")}

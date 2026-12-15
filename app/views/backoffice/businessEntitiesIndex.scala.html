@@ -1,7 +1,7 @@
 @import views.PaginationInfo
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
 @import dataaccess.BusinessEntityDAO.SortKey
-@(ents:Seq[BusinessEntity], pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(ents:Seq[BusinessEntity], pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @templates.backEndBase(Messages("businessEntities.title"), views.BackOfficeSections.BusinessEntities) {
   @comps.pageTitleRow(Messages("businessEntities.title")){

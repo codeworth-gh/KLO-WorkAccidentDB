@@ -1,6 +1,6 @@
 @import be.objectify.deadbolt.scala.views.html.di.subjectPresent
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(acc:WorkAccident)(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(acc:WorkAccident)(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @relEntLine(ent:BusinessEntity, rts:Set[RelationToAccident])={
   <a href="@routes.PublicCtrl.bizEntDetails(ent.id)">@ent.name</a>

@@ -191,7 +191,7 @@ class WorkAccidentCtrl @Inject()(deadbolt:DeadboltActions, cc:ControllerComponen
           wa = constructWorkAccident(wafd, bizEntMap, wafd.relatedEntities)
           dbWa <- accidents.store(wa)
         } yield {
-          val msgs = request2Messages(req)
+          val msgs = request2Messages(using req)
           Redirect(
             routes.WorkAccidentCtrl.backofficeIndex(None, None, None)
           ).flashing(

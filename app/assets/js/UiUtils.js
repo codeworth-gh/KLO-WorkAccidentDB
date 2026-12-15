@@ -1,33 +1,14 @@
 /* jshint esversion:6 */
 /*
- * Utility stuff for UI in Javascript.
- *
- * Depends on JQuery!
+ * Utility stuff for UI in Javascript. Plain DOM, no dependencies.
  *
  * @Author: Michael Bar-Sinai
  */
 
 const UiUtils = (function () {
 
-    /**
-     * Gets the default height of an element without displaying it.
-     * @param emt
-     * @returns {*} height (in pixels)
-     */
-    function defaultHeight( emt ) {
-        var clone = emt.clone();
-        clone.css('height', 'auto');
-        clone.css('visibility', 'hidden');
-
-        emt.parent().append(clone);
-        var height = clone.innerHeight();
-        clone.remove();
-        return height;
-    }
-
     const makeElement = function (type, options, content) {
         const emt = document.createElement(type);
-        const $emt = $(emt);
         if (typeof options === 'string') {
             options = {
                 classes: [options]
@@ -35,16 +16,11 @@ const UiUtils = (function () {
         }
         if (options) {
             if (options.classes) {
-                if (typeof options.classes === 'string') {
-                    $emt.addClass(options.classes);
-                } else {
-                    for (var cls in options.classes) {
-                        $emt.addClass(options.classes[cls]);
-                    }
-                }
+                const classes = (typeof options.classes === 'string') ? options.classes.split(/\s+/) : options.classes;
+                classes.filter(c => c).forEach(c => emt.classList.add(c));
             }
-            if ( options.data  ) { $emt.data(options.data); }
-            if ( options.value ) { $emt.val(options.value); }
+            if ( options.data  ) { Object.assign(emt.dataset, options.data); }
+            if ( options.value ) { emt.value = options.value; }
             if ( options.id    ) { emt.id = options.id; console.log("setting id to " + options.id);}
             if ( options.name  ) { emt.name=options.name; }
             if ( options.src   ) { emt.src=options.src; }
@@ -54,18 +30,18 @@ const UiUtils = (function () {
         }
 
         if (typeof content !== 'undefined') {
-            if ( !$.isArray(content) ) {
+            if ( !Array.isArray(content) ) {
                 content = [content];
             }
-            $(content).each( function(i,sub) {
+            content.forEach( function(sub) {
                 if (typeof sub === 'string') {
                     if ( sub.indexOf("<") >= 0 || (sub.startsWith("&")&&sub.endsWith(";")) ) {
-                        $emt.html(sub);
+                        emt.innerHTML = sub;
                     } else {
-                        $emt.append(document.createTextNode(sub));
+                        emt.append(document.createTextNode(sub));
                     }
                 } else {
-                    $emt.append(sub);
+                    emt.append(sub);
                 }
             });
         }
@@ -101,18 +77,6 @@ const UiUtils = (function () {
         return function(options, content){
             return makeElement(elementType, options, content);
         };
-    };
-
-    var makeTr = function( options, elementArr ) {
-      var $tr = $(makeElement("tr", options));
-      $(elementArr).each( function(i,sub) {
-          if (sub.nodeName && sub.nodeName === "TD") {
-              $tr.append(sub);
-          } else {
-              $tr.append("<td>" + sub + "</td>");
-          }
-      });
-      return $tr;
     };
 
     var fa = function (iconName) {
@@ -151,14 +115,12 @@ const UiUtils = (function () {
             console.log("Warning: reason '" + reason + "' unknown for highlight.");
             properties = HIGHLIGHT_PROPERTIES.defaults;
         }
-        var mkHighlight = function(emt, times) {
-            return function(){
-                if ( times > 0 ) {
-                    $(emt).effect("highlight", {color:properties.color}, properties.duration, mkHighlight(emt, times-1));
-                }
-            };
-        };
-        mkHighlight(emt, properties.count)();
+        // Fade the background from the highlight color back to the element's own, `count` times.
+        const baseColor = getComputedStyle(emt).backgroundColor;
+        emt.animate(
+            [ {backgroundColor: properties.color}, {backgroundColor: baseColor} ],
+            {duration: properties.duration, iterations: properties.count, easing: "ease-in"}
+        );
     };
 
     var onEnter = function( fld, hdlr ) {
@@ -208,7 +170,6 @@ const UiUtils = (function () {
         makeLi: makeMakeElement("li"),
         makeButton: makeButton,
         makeTd: makeMakeElement("td"),
-        makeTr: makeTr,
         makeImg: makeImg,
         makeDiv: function(options, content) {
             if ( content ) {
@@ -222,7 +183,6 @@ const UiUtils = (function () {
             edit:editButton,
             remove: removeButton
         },
-        defaultHeight:defaultHeight,
         highlight:highlight,
         onEnter:onEnter,
         documentReady:documentReady,

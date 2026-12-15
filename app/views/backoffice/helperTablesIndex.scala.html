@@ -1,6 +1,6 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
 @(regionsList:Seq[Region], citizenships:Seq[Citizenship], injuryCauses:Seq[InjuryCause],
-        industries:Seq[Industry], relationsToAccidents:Seq[RelationToAccident])(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+        industries:Seq[Industry], relationsToAccidents:Seq[RelationToAccident])(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @extraHead={
   <script src="@routes.Assets.versioned("js/EditableList.js")"></script>

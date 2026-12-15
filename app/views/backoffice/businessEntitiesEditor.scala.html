@@ -1,5 +1,5 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(frm:Form[BusinessEntity], sanctions:Map[String,Seq[String]])(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(frm:Form[BusinessEntity], sanctions:Map[String,Seq[String]])(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @extraHead={
   @Helpers.registerWebComponent("table-comp")

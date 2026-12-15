@@ -91,7 +91,7 @@ object Helpers {
     } else Html("")
   }
   
-  def formErrors( form:Form[_] )(implicit msgs:MessagesProvider ) = {
+  def formErrors( form:Form[?] )(implicit msgs:MessagesProvider ) = {
     if ( form.hasGlobalErrors ) {
       Html(form.globalErrors.flatMap( _.messages ).map( msgs.messages(_) ).mkString("<ul class=\"errors\"><li>","</li><li>","</li></ul>"))
     } else Html("")

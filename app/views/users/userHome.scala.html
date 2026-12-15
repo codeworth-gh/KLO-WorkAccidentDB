@@ -1,5 +1,5 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(u:User, waCount:Int, iwCount:Seq[(Option[Severity.Value],Int)])(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(u:User, waCount:Int, iwCount:Seq[(Option[Severity.Value],Int)])(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @templates.backEndBase(Messages("userHome.title"), views.BackOfficeSections.Home) {
   @comps.pageTitleRow(Messages("userHome.title"))()

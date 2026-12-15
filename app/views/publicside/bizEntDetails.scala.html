@@ -1,5 +1,5 @@
 @(bizEnt:BusinessEntity, accidents:Map[WorkAccidentSummary, Set[RelationToAccident]],
-        sanctions:Seq[Sanction], violationSanctions:Seq[SafetyViolationSanction])(implicit request:Request[_], msgs:MessagesProvider)
+        sanctions:Seq[Sanction], violationSanctions:Seq[SafetyViolationSanction])(implicit request:Request[?], msgs:MessagesProvider)
 
 @templates.frontEndBase(Messages("businessEntities.title") + "-" + bizEnt.name, views.PublicSections.BizEntList) {
   @comps.pageTitleRow( bizEnt.name + (if(bizEnt.isKnownContractor){ " <span class='badge text-bg-warning'>" + Messages("businessEntities.knownContractor") + "</span>"} else "") )(Html(""))

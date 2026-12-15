@@ -4,7 +4,7 @@
 
 @(form:Form[UserFormData], destination:Call,
         isNew:Boolean, editingSelf:Boolean, userIsAdmin:Boolean, startInPasswordTab:Boolean = false
- )(implicit request: AuthenticatedRequest[_], msgs:MessagesProvider)
+ )(implicit request: AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @content = {
   <div class="container">

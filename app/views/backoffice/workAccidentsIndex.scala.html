@@ -1,7 +1,7 @@
 @import views.PaginationInfo
 @import dataaccess.WorkAccidentDAO.SortKey
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(ents:Seq[WorkAccidentSummary], rgns:(Int=>Option[Region]), pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(ents:Seq[WorkAccidentSummary], rgns:(Int=>Option[Region]), pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 
 @templates.backEndBase(Messages("workAccidents.title"), views.BackOfficeSections.WorkAccidents) {
   @comps.pageTitleRow(Messages("workAccidents.title")){

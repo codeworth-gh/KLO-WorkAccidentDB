@@ -1,5 +1,5 @@
 @import be.objectify.deadbolt.scala.AuthenticatedRequest
-@(users:Seq[User], curUser:User)(implicit request:AuthenticatedRequest[_], msgs:MessagesProvider)
+@(users:Seq[User], curUser:User)(implicit request:AuthenticatedRequest[?], msgs:MessagesProvider)
 @head={
   <script >
     const deleteMessage = "@Messages("userList.deleteWarn")";

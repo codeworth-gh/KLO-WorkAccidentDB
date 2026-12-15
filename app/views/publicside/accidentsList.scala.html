@@ -8,12 +8,12 @@
         selSeverities:Set[models.Severity.Value], includeNullSeverity:Boolean,
         selCitizenships:Set[Int], selCauses:Set[Int],
         from:Option[String], to:Option[String],
-        total:Long, pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:Request[_], msgs:MessagesProvider)
+        total:Long, pi:PaginationInfo, curSort:SortKey.Value, isAsc:Boolean)(implicit request:Request[?], msgs:MessagesProvider)
 
 @extraHead={
   <script src="@routes.Assets.versioned("js/accidentList.js")"></script>
 }
-@maybeParam(ids:Set[_])=@{if(ids.nonEmpty)Some(ids.mkString(",")) else None}
+@maybeParam(ids:Set[?])=@{if(ids.nonEmpty)Some(ids.mkString(",")) else None}
 @th(sort:String, cur:SortKey.Value, key:SortKey.Value, isCurrentlyAsc:Boolean)=@{
   val asc = (cur==key) && !isCurrentlyAsc
   routes.PublicCtrl.accidentIndex(

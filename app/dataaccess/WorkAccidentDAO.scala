@@ -133,8 +133,8 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
     if ( regionIds.nonEmpty ){
       qry = (regionIds(-1), regionIds.exists(_ > -1)) match {
         case (true, false) => qry.filter(r => r.regionId.isEmpty )
-        case (false, true) => qry.filter(r => r.regionId.inSet(regionIds) )
         case (true,  true) => qry.filter(r => r.regionId.inSet(regionIds) || r.regionId.isEmpty )
+        case (false, _   ) => qry.filter(r => r.regionId.inSet(regionIds) ) // ids < -1 match nothing
       }
     }
     
@@ -170,9 +170,9 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
     
     if ( severities.nonEmpty || includeNullSeverities ) {
       val filter:InjuredWorkersTable=>Rep[Option[Boolean]] = (severities.nonEmpty, includeNullSeverities) match {
-        case (false,true) => (w:InjuredWorkersTable) => injWkr_sev_allowNulls(w).asColumnOf[Option[Boolean]]
         case (true,false) => (w:InjuredWorkersTable) => injWkr_sev_inSet(w, severities.map(_.id))
-        case (true,true) => (w:InjuredWorkersTable) => injWkr_sev_inSetOrNull(w, severities.map(_.id))
+        case (true,true)  => (w:InjuredWorkersTable) => injWkr_sev_inSetOrNull(w, severities.map(_.id))
+        case (false,_)    => (w:InjuredWorkersTable) => injWkr_sev_allowNulls(w).asColumnOf[Option[Boolean]] // includeNullSeverities is true, per the guard above
       }
       qry = qry.filter( r => injuredWorkers.filter(w => related(w,r.id) && filter(w)).exists )
     }
@@ -232,8 +232,8 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
     if ( regionIds.nonEmpty ){
       qry = (regionIds(-1), regionIds.exists(_ > -1)) match {
         case (true, false) => qry.filter(r => r.regionId.isEmpty )
-        case (false, true) => qry.filter(r => r.regionId.inSet(regionIds) )
         case (true,  true) => qry.filter(r => r.regionId.inSet(regionIds) || r.regionId.isEmpty )
+        case (false, _   ) => qry.filter(r => r.regionId.inSet(regionIds) ) // ids < -1 match nothing
       }
     }
     
@@ -269,9 +269,9 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   
     if ( severities.nonEmpty || includeNullSeverities ) {
       val filter:InjuredWorkersTable=>Rep[Option[Boolean]] = (severities.nonEmpty, includeNullSeverities) match {
-        case (false,true) => (w:InjuredWorkersTable) => injWkr_sev_allowNulls(w).asColumnOf[Option[Boolean]]
         case (true,false) => (w:InjuredWorkersTable) => injWkr_sev_inSet(w, severities.map(_.id))
-        case (true,true) => (w:InjuredWorkersTable) => injWkr_sev_inSetOrNull(w, severities.map(_.id))
+        case (true,true)  => (w:InjuredWorkersTable) => injWkr_sev_inSetOrNull(w, severities.map(_.id))
+        case (false,_)    => (w:InjuredWorkersTable) => injWkr_sev_allowNulls(w).asColumnOf[Option[Boolean]] // includeNullSeverities is true, per the guard above
       }
       qry = qry.filter( r => injuredWorkers.filter(w => related(w,r.id) && filter(w)).exists )
     }
@@ -590,5 +590,5 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
     )
   
   implicit final def helpersSlickGetResultLocalDateTime: GetResult[LocalDateTime] =
-    GetResult(r => r.nextTimestamp().toLocalDateTime)
+    GetResult(using r => r.nextTimestamp().toLocalDateTime)
 }
