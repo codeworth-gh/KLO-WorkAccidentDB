@@ -292,7 +292,6 @@ class PublicCtrl @Inject()(cc: ControllerComponents, accidents:WorkAccidentDAO, 
       }
       case _ => ()
     }
-//    logger.info(s"Start: $startDate end: $endDate")
     
     for {
       warrants <- safetyWarrants.listWarrants((pPage.getOrElse(1)-1)*PAGE_SIZE, PAGE_SIZE, searchStr, startDate, endDate, executorName )

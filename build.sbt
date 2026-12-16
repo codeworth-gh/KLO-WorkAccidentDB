@@ -33,7 +33,6 @@ libraryDependencies ++= Seq(
   "com.opencsv" % "opencsv" % "5.12.0",
   "org.webjars" % "sweetalert" % "2.1.0",
   "org.webjars.npm" % "bootstrap" % "5.3.9",
-  "org.webjars.bower" % "fontawesome" % "4.7.0",
   "org.webjars" % "d3js" % "5.16.0",
   "org.scalatestplus.play" %% "scalatestplus-play" % "7.0.2" % Test,
   "org.seleniumhq.selenium" % "selenium-java" % "4.55.0" % Test,

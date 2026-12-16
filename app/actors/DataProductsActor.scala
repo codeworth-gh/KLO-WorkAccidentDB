@@ -140,13 +140,13 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
     val document = writer.document()
     
     accidentsByMonthTable(from, to, document)
-    casualtiesByIndustryTable(from, to, document)
-    casualtiesByYearTable(from.getMonthValue, to.getMonthValue, document)
-    casualtiesByYearAndIndustryTable(from.getMonthValue, to.getMonthValue, isFatal=false, document)
-    casualtiesByYearAndIndustryTable(from.getMonthValue, to.getMonthValue, isFatal=true, document)
+    fatalitiesByIndustryTable(from, to, document)
+    fatalitiesByYearTable(from.getMonthValue, to.getMonthValue, document)
+    injuriesByYearAndIndustryTable(from.getMonthValue, to.getMonthValue, isFatal=false, document)
+    injuriesByYearAndIndustryTable(from.getMonthValue, to.getMonthValue, isFatal=true, document)
     fatalitiesPerCitizenshipTable(from, to, document)
-    casualtiesByCausesTable(from, to, false, document)
-    casualtiesByCausesTable(from, to, true, document)
+    injuriesByCausesTable(from, to, isFatal = false, document)
+    injuriesByCausesTable(from, to, isFatal = true, document)
     causesByIndustryTable(from, to, document)
     warrantCountsTable(from, to, document)
     warrantCountByYearAndCategory(from.getMonthValue, to.getMonthValue, document)
@@ -156,7 +156,6 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
     
     System.getProperty("java.io.tmpdir")
     val tempPath = Paths.get(System.getProperty("java.io.tmpdir")).resolve(s"${lpm.id}.ods")
-//    fileCreator.create(tempPath) // ensure later deletion by the reaper
     
     Using(Files.newOutputStream(tempPath)){
       writer.save
@@ -380,7 +379,7 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
       .plain.nextRow()
     
     Await.result(
-      workAccidents.getCasualtiesByCitizenship(from,to).map( rows => {
+      workAccidents.getFatalitiesByCitizenship(from,to).map(rows => {
         for ( row <- rows.sortBy(_._2) ) {
           walker.bold.td(Option(row._1).getOrElse(messages("reports.ods.unknown"))).plain.td(row._2).nextRow()
         }
@@ -388,7 +387,7 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
     )
   }
   
-  private def casualtiesByCausesTable(from:LocalDate, to:LocalDate, isFatal:Boolean, document:OdsDocument):Unit = {
+  private def injuriesByCausesTable(from:LocalDate, to:LocalDate, isFatal:Boolean, document:OdsDocument):Unit = {
     val tbl = document.addTable( if ( isFatal ) "Fatalities per Cause" else "Injuries per Cause")
     
     val walker = RichWalker(tbl.getWalker)
@@ -410,7 +409,7 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
     
   }
   
-  private def casualtiesByYearAndIndustryTable( startMonth:Int, endMonth:Int, isFatal:Boolean, document:OdsDocument ): Unit = {
+  private def injuriesByYearAndIndustryTable( startMonth:Int, endMonth:Int, isFatal:Boolean, document:OdsDocument ): Unit = {
     val tbl = document.addTable( if ( isFatal ) "Fatalities per Year, Industry" else "Injured per Year, Industry")
     val walker = RichWalker(tbl.getWalker)
     
@@ -453,7 +452,7 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
         
     }), D)
   }
-  private def casualtiesByYearTable( startMonth:Int, endMonth:Int, document:OdsDocument ): Unit = {
+  private def fatalitiesByYearTable( startMonth:Int, endMonth:Int, document:OdsDocument ): Unit = {
     val tbl = document.addTable("Casualties by Year")
     val walker = RichWalker(tbl.getWalker)
     
@@ -487,7 +486,7 @@ class DataProductsActor @Inject() (safetyWarrants:SafetyWarrantDAO,
     
   }
   
-  private def casualtiesByIndustryTable(from: LocalDate, to: LocalDate, document:OdsDocument):Unit = {
+  private def fatalitiesByIndustryTable(from: LocalDate, to: LocalDate, document:OdsDocument):Unit = {
     val tbl = document.addTable("Casualties by Industry")
     val walker = RichWalker(tbl.getWalker)
     

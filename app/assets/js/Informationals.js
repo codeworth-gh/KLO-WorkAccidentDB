@@ -30,7 +30,7 @@ const Informationals = (function(){
     function initLoaderDialog() {
         const dialogHtml = "<div class=\"modal fade\" id=\"InformationalsLoaderModal\" tabindex=\"-1\" role=\"dialog\" aria-labelledby=\"myModalLabel\" aria-hidden=\"true\">\n" +
             "<div class=\"modal-dialog\"><div class=\"modal-content\"><div class=\"text-center\">\n" +
-            "<br /><i class=\"fa fa-cog fa-spin fa-5x\"></i><hr /><h5 id=\"InformationalsLoaderModalText\" class=\"text-center\">Loading</h5><br />\n" +
+            "<br /><div class=\"spinner-border text-secondary\" style=\"width:5rem;height:5rem\" role=\"status\"></div><hr /><h5 id=\"InformationalsLoaderModalText\" class=\"text-center\">Loading</h5><br />\n" +
             "</div></div></div></div>\n" +
             "<div id=\"InformationalsMessageContainer\">\n" +
             "</div>";
@@ -160,8 +160,8 @@ const Informationals = (function(){
 
     function makeBackgroundProcessMessage( title ) {
         const elements = [
-            UiUtils.makeElement("i", {classes:["fa","fa-spin","fa-cog"]}, ""),
-            UiUtils.makeElement("i", {classes:["fa","fa-check-circle-o","d-none"]}, ""),
+            UiUtils.makeElement("span", {classes:["spinner-border","spinner-border-sm"]}, ""),
+            UiUtils.icon("check", ["d-none"]),
             UiUtils.makeElement("p", {}, title)
         ];
         const info = UiUtils.makeElement("div", {classes:[MESSAGE_TYPES.BKG_PROCESS, "loading"]}, elements );
@@ -169,8 +169,8 @@ const Informationals = (function(){
         info.success = function(){
             info.dismiss = function(){}; // no-op, so client code can't double-dismiss this.
             info.classList.add("done");
-            info.querySelectorAll("i.fa-spin").forEach(e => e.remove());
-            info.querySelectorAll("i.d-none").forEach(e => e.classList.remove("d-none"));
+            info.querySelectorAll(".spinner-border").forEach(e => e.remove());
+            info.querySelectorAll(".icon.d-none").forEach(e => e.classList.remove("d-none"));
             window.setTimeout(function(){ dismiss(info);}, 1500);
         };
         info.update = function( value ) {

@@ -70,6 +70,7 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   private val injWkr_ics_inSetOrNull = (w: InjuredWorkersTable, injuryCauseIds:Set[Int]) => injWkr_ics_allowNulls(w) || injWkr_ics_inSet(w, injuryCauseIds)
   
   private val log = Logger(classOf[WorkAccidentDAO])
+  private val isoDateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
   
   def store( iw:InjuredWorker, accidentId:Long ):Future[InjuredWorker] = {
     cacheApi.remove(PublicCtrl.INDEX_PAGE_CACHE_KEY)
@@ -387,8 +388,8 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   }
   
   def injuryCountsBySeverityAndYear:Future[Map[Int,Map[Option[Severity.Value],Int]]] = {
-    val qry = sql"""SELECT date_part('year', wa.date_time) as year, injury_severity, count(*) as count
-                   FROM work_accidents wa INNER JOIN injured_workers iw on wa.id = iw.accident_id
+    val qry = sql"""SELECT date_part('year', date_time) as year, injury_severity, count(*) as count
+                   FROM injured_worker_summary
                    GROUP BY year, injury_severity
                    ORDER BY year desc;
                    """.as[(Int, Option[Int], Int)]
@@ -425,9 +426,8 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   ).map( res => res.headOption.getOrElse(LocalDateTime.of(1970,1,1,0,0)))
   
   def getCasualtiesByMonth( start:LocalDate, end:LocalDate ):Future[Seq[(String, String, String, Int, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyyMM")
-    val startStr = fmt.format(start)
-    val endStr = fmt.format(end)
+    val startStr = isoDateFmt.format(start)
+    val endStr = isoDateFmt.format(end)
     log.info(s"casualties by month: $startStr to $endStr")
     db.run(
       sql"""with accident_tmp as (SELECT  date_part('year', wa.date_time) as year,
@@ -448,27 +448,25 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   """.as[(String, String, String, Int, Int)])
   }
   
-  def getCasualtiesByCitizenship( start:LocalDate, end:LocalDate ): Future[Seq[(String, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val startStr = fmt.format(start)
-    val endStr = fmt.format(end)
+  def getFatalitiesByCitizenship(start:LocalDate, end:LocalDate ): Future[Seq[(String, Int)]] = {
+    val startStr = isoDateFmt.format(start)
+    val endStr = isoDateFmt.format(end.plusDays(1))
     db.run(
       sql"""SELECT citizenship_name, count(*) as count
            FROM injured_worker_summary
-           WHERE injury_severity=4 and date_time >= '#$startStr' and date_time <= '#$endStr'
+           WHERE injury_severity=4 and date_time >= '#$startStr' and date_time < '#$endStr'
            GROUP BY citizenship_name;""".as[(String, Int)]
     )
   }
   
   def getCasualtiesByIndustry( start:LocalDate, end:LocalDate ): Future[Seq[(String, Boolean, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val startStr = fmt.format(start)
-    val endStr = fmt.format(end)
+    val startStr = isoDateFmt.format(start)
+    val endStr = isoDateFmt.format(end.plusDays(1))
     db.run(
       sql"""SELECT industry_name, (injury_severity = 4) as killed, count(*) as count
       FROM injured_worker_summary
       WHERE injury_severity > 0
-        AND date_time >= '#$startStr' AND date_time <= '#$endStr'
+        AND date_time >= '#$startStr' AND date_time < '#$endStr'
       GROUP BY industry_name, (injury_severity = 4);
       """.as[(String, Boolean, Int)])
   }
@@ -491,41 +489,38 @@ class WorkAccidentDAO @Inject() (protected val dbConfigProvider:DatabaseConfigPr
   )
   
   def getCausesBySeverity(from:LocalDate, to:LocalDate, minSev:Severity.Value, maxSev:Severity.Value) : Future[Seq[(String, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val startStr = fmt.format(from)
-    val endStr = fmt.format(to)
+    val startStr = isoDateFmt.format(from)
+    val endStr = isoDateFmt.format(to.plusDays(1))
     db.run(
       sql"""select injury_cause_name, count(*)
         from injured_worker_summary
         where injury_severity>=#${minSev.id} and injury_severity<=#${maxSev.id}
-          and date_time >= '#${startStr}' and date_time <= '#${endStr}'
+          and date_time >= '#${startStr}' and date_time < '#${endStr}'
         group by  injury_cause_name;""".as[(String,Int)]
     )
   }
   
   def getCasualtyCountByCauseFatalityIndustry(from:LocalDate, to:LocalDate) : Future[Seq[(String, String, Boolean, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val startStr = fmt.format(from)
-    val endStr = fmt.format(to)
+    val startStr = isoDateFmt.format(from)
+    val endStr = isoDateFmt.format(to.plusDays(1))
     db.run(
       sql"""select injury_cause_name, industry_name, (injury_severity=4) as is_fatal, count(*)
             from injured_worker_summary
             where injury_severity>0
-              and date_time >= '#${startStr}' and date_time <= '#${endStr}'
+              and date_time >= '#${startStr}' and date_time < '#${endStr}'
             group by  injury_cause_name, (injury_severity=4), industry_name"""
         .as[(String, String, Boolean,Int)]
     )
   }
   
   def accidentCountByCity(from:LocalDate, to:LocalDate):Future[Seq[(String, Int, Int)]] = {
-    val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
-    val startStr = fmt.format(from)
-    val endStr = fmt.format(to)
+    val startStr = isoDateFmt.format(from)
+    val endStr = isoDateFmt.format(to.plusDays(1))
     db.run(
       sql"""WITH city_acc_count AS (
                 select TRIM(split_part(wa.location,',',1)) as city_name, count(*) as accident_count
                 from work_accidents wa
-                where wa.date_time >= '#${startStr}' and wa.date_time <= '#${endStr}'
+                where wa.date_time >= '#${startStr}' and wa.date_time < '#${endStr}'
                 group by city_name
             )
             SELECT cac.city_name, cac.accident_count,

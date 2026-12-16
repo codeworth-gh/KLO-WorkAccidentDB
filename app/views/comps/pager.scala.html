@@ -27,13 +27,13 @@
             @defining( Math.min(pagingInfo.currentPage+4, pagingInfo.pageCount + 1) ) { rangeEnd =>
               @if(rangeStart>1) {
                 @pageItem(1, currentPage=false)
-                @if(rangeStart>2){<li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-ellipsis-h"></i></a></li>}
+                @if(rangeStart>2){<li class="page-item disabled"><a class="page-link" href="#">@comps.svg.threeDots()</a></li>}
               }
               @for( pNum <- Range(rangeStart, rangeEnd)) {
                 @pageItem(pNum, pNum==pagingInfo.currentPage)
               }
               @if(rangeEnd<pagingInfo.pageCount+1) {
-                <li class="page-item disabled"><a class="page-link" href="#"><i class="fa fa-ellipsis-h"></i></a></li>
+                <li class="page-item disabled"><a class="page-link" href="#">@comps.svg.threeDots()</a></li>
                 @pageItem(pagingInfo.pageCount, currentPage=false)
               }
             }
@@ -57,5 +57,5 @@
   }
 
   @pageItem(pNum:Int, currentPage:Boolean)={
-    <li class="page-item@if(currentPage){ active"}"><a class="page-link" href="@makePageLink(pNum)">@pNum@if(currentPage){<span class="sr-only">(current)</span>}</a></li>
+    <li class="page-item@if(currentPage){ active"}"><a class="page-link" href="@makePageLink(pNum)">@pNum@if(currentPage){<span class="visually-hidden">(current)</span>}</a></li>
   }

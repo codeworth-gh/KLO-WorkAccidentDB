@@ -23,8 +23,8 @@
 }
 @templates.backEndBase("Users", views.BackOfficeSections.Users, head) {
     @comps.pageTitleRow(Messages("users")){
-        <a href="@routes.UserCtrl.showNewUserPage()" class="btn btn-large btn-outline-primary"><i class="fa fa-plus-circle"></i> @Messages("add")</a>
-        <a href="@routes.UserCtrl.showInviteUser()" class="btn btn-large btn-outline-secondary"><i class="fa fa-send"></i> @Messages("users.inviteUser")</a>
+        <a href="@routes.UserCtrl.showNewUserPage()" class="btn btn-large btn-outline-primary">@comps.svg.add() @Messages("add")</a>
+        <a href="@routes.UserCtrl.showInviteUser()" class="btn btn-large btn-outline-secondary">@comps.svg.send() @Messages("users.inviteUser")</a>
     }
     <div class="row">
         <div class="col-md-12">
@@ -61,13 +61,13 @@
                         <td class="text-end">
                           @if( u.username != curUser.username && curUser.isAdmin ) {
                             <button class="btn btn-sm btn-outline-danger" onclick="promptDelete('@u.username')">
-                              <i class="fa fa-trash-o"></i>
+                              @comps.svg.trash()
                               @Messages("delete")
                             </button>
                           }
                           @if( u.username == curUser.username || curUser.isAdmin ) {
                             <a class="btn btn-sm btn-outline-secondary" href="@routes.UserCtrl.showEditUserPage(u.username)">
-                              <i class="fa fa-edit"></i>
+                              @comps.svg.edit()
                               @Messages("edit")
                             </a>
                           }
